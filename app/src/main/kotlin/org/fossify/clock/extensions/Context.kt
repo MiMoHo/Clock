@@ -475,6 +475,7 @@ fun Context.getTimerNotification(timer: Timer, pendingIntent: PendingIntent): No
             getString(org.fossify.commons.R.string.dismiss),
             getHideTimerPendingIntent(timer.id!!)
         )
+        .setDeleteIntent(getHideTimerPendingIntent(timer.id!!))
 
     builder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
 

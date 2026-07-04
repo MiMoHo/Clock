@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Fixed
+- Fixed the expired timer not resetting (and the alarm sound not fully stopping) when its notification was dismissed by swiping it away or clearing the status bar ([#156])
 
 ## [1.6.0] - 2026-01-30
 ### Added
@@ -105,6 +107,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#11]: https://github.com/FossifyOrg/Clock/issues/11
 [#107]: https://github.com/FossifyOrg/Clock/issues/107
 [#144]: https://github.com/FossifyOrg/Clock/issues/144
+[#156]: https://github.com/FossifyOrg/Clock/issues/156
 [#158]: https://github.com/FossifyOrg/Clock/issues/158
 [#206]: https://github.com/FossifyOrg/Clock/issues/206
 [#207]: https://github.com/FossifyOrg/Clock/issues/207
