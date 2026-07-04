@@ -98,7 +98,16 @@ class App : FossifyApp(), LifecycleObserver {
 
             override fun onFinish() {
                 EventBus.getDefault().post(TimerEvent.Finish(event.timerId, event.duration))
-                EventBus.getDefault().post(TimerStopService)
+                timerHelper.getTimers { timers ->
+                    val hasOtherRunningTimers = timers.any {
+                        it.id != event.timerId && it.state is TimerState.Running
+                    }
+                    if (hasOtherRunningTimers) {
+                        EventBus.getDefault().post(TimerEvent.Refresh)
+                    } else {
+                        EventBus.getDefault().post(TimerStopService)
+                    }
+                }
             }
         }.start()
         countDownTimers[event.timerId] = countDownTimer
