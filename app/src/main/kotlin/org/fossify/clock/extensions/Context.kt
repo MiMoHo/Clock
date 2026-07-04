@@ -45,6 +45,7 @@ import org.fossify.clock.helpers.TODAY_BIT
 import org.fossify.clock.helpers.TOMORROW_BIT
 import org.fossify.clock.helpers.TimerHelper
 import org.fossify.clock.helpers.UPCOMING_ALARM_INTENT_ID
+import org.fossify.clock.helpers.UPCOMING_ALARM_TRIGGER_TIME
 import org.fossify.clock.helpers.formatTime
 import org.fossify.clock.helpers.getAllTimeZones
 import org.fossify.clock.helpers.getDefaultTimeZoneTitle
@@ -211,16 +212,20 @@ fun Context.setupAlarmClock(alarm: Alarm, triggerTimeMillis: Long) {
             alarmManager,
             0,
             dismissalTriggerTime,
-            getUpcomingAlarmPendingIntent(alarm)
+            getUpcomingAlarmPendingIntent(alarm, triggerTimeMillis)
         )
     } catch (e: Exception) {
         showErrorToast(e)
     }
 }
 
-fun Context.getUpcomingAlarmPendingIntent(alarm: Alarm): PendingIntent {
+fun Context.getUpcomingAlarmPendingIntent(
+    alarm: Alarm,
+    triggerTimeMillis: Long = -1L,
+): PendingIntent {
     val intent = Intent(this, UpcomingAlarmReceiver::class.java).apply {
         putExtra(ALARM_ID, alarm.id)
+        putExtra(UPCOMING_ALARM_TRIGGER_TIME, triggerTimeMillis)
     }
 
     return PendingIntent.getBroadcast(
@@ -409,6 +414,21 @@ fun Context.getClosestEnabledAlarmString(callback: (result: String) -> Unit) {
             SimpleDateFormat(pattern, Locale.getDefault()).format(closestAlarmTime.time)
         callback("$dayOfWeek $formattedTime")
     }
+}
+
+fun Context.getFormattedAlarmTime(triggerTimeMillis: Long): String {
+    val calendar = Calendar.getInstance().apply { timeInMillis = triggerTimeMillis }
+    val dayOfWeekIndex = (calendar.get(Calendar.DAY_OF_WEEK) + 5) % 7
+    val dayOfWeek =
+        resources.getStringArray(org.fossify.commons.R.array.week_days_short)[dayOfWeekIndex]
+    val pattern = if (config.use24HourFormat) {
+        FORMAT_24H
+    } else {
+        FORMAT_12H
+    }
+
+    val formattedTime = SimpleDateFormat(pattern, Locale.getDefault()).format(calendar.time)
+    return "$dayOfWeek $formattedTime"
 }
 
 fun Context.getEnabledAlarms(callback: (result: List<Alarm>?) -> Unit) {

@@ -9,12 +9,14 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import org.fossify.clock.R
 import org.fossify.clock.extensions.getClosestEnabledAlarmString
+import org.fossify.clock.extensions.getFormattedAlarmTime
 import org.fossify.clock.extensions.getOpenAlarmTabIntent
 import org.fossify.clock.extensions.getSkipUpcomingAlarmPendingIntent
 import org.fossify.clock.extensions.goAsync
 import org.fossify.clock.helpers.ALARM_ID
 import org.fossify.clock.helpers.UPCOMING_ALARM_CHANNEL_ID
 import org.fossify.clock.helpers.UPCOMING_ALARM_NOTIFICATION_ID
+import org.fossify.clock.helpers.UPCOMING_ALARM_TRIGGER_TIME
 import org.fossify.commons.extensions.notificationManager
 
 /**
@@ -29,13 +31,18 @@ class UpcomingAlarmReceiver : BroadcastReceiver() {
             return
         }
 
+        val triggerTimeMillis = intent.getLongExtra(UPCOMING_ALARM_TRIGGER_TIME, -1L)
         goAsync {
-            showUpcomingAlarmNotification(context, alarmId)
+            showUpcomingAlarmNotification(context, alarmId, triggerTimeMillis)
         }
     }
 
-    private fun showUpcomingAlarmNotification(context: Context, alarmId: Int) {
-        context.getClosestEnabledAlarmString { alarmString ->
+    private fun showUpcomingAlarmNotification(
+        context: Context,
+        alarmId: Int,
+        triggerTimeMillis: Long,
+    ) {
+        val postNotification: (String) -> Unit = { alarmString ->
             val notificationManager = context.notificationManager
             NotificationChannel(
                 UPCOMING_ALARM_CHANNEL_ID,
@@ -69,6 +76,12 @@ class UpcomingAlarmReceiver : BroadcastReceiver() {
                 .build()
 
             notificationManager.notify(UPCOMING_ALARM_NOTIFICATION_ID, notification)
+        }
+
+        if (triggerTimeMillis > 0) {
+            postNotification(context.getFormattedAlarmTime(triggerTimeMillis))
+        } else {
+            context.getClosestEnabledAlarmString(postNotification)
         }
     }
 }
