@@ -287,7 +287,17 @@ fun getTimeOfNextAlarm(alarmTimeInMinutes: Int, days: Int): Calendar? {
 
     return when (days) {
         TODAY_BIT -> nextAlarmTime // do nothing, alarm is today
-        TOMORROW_BIT -> nextAlarmTime.apply { add(Calendar.DAY_OF_MONTH, 1) }
+        TOMORROW_BIT -> nextAlarmTime.apply {
+            // A non-recurring alarm only stores a relative "tomorrow" flag, not an absolute
+            // date. Blindly adding one day means that once the calendar rolls into the intended
+            // firing day (on reboot or on app launch, both of which trigger a reschedule) the
+            // alarm is pushed to the day AFTER the intended one and never fires
+            // ("tomorrow never comes"). Resolve to the next occurrence of the time instead:
+            // keep today when it is still ahead, otherwise move to tomorrow.
+            if (this <= Calendar.getInstance()) {
+                add(Calendar.DAY_OF_MONTH, 1)
+            }
+        }
         else -> {
             val now = Calendar.getInstance()
             repeat(8) {
