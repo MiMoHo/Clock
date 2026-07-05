@@ -6,6 +6,7 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.AudioManager.STREAM_ALARM
 import android.media.MediaPlayer
+import android.media.RingtoneManager
 import android.os.Handler
 import android.os.Looper
 import android.os.VibrationEffect
@@ -19,6 +20,7 @@ import org.fossify.clock.helpers.ALARM_ID
 import org.fossify.clock.helpers.ALARM_NOTIFICATION_ID
 import org.fossify.clock.helpers.AlarmNotificationHelper
 import org.fossify.clock.models.Alarm
+import org.fossify.commons.extensions.getDefaultAlarmSound
 import org.fossify.commons.helpers.SILENT
 import kotlin.time.Duration.Companion.seconds
 
@@ -110,32 +112,25 @@ class AlarmService : Service() {
 
     private fun startAlarmEffects(alarm: Alarm) {
         if (alarm.soundUri != SILENT) {
-            try {
-                val audioAttributes = AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build()
+            // Try the configured sound first. If it can't be played (e.g. the file was
+            // deleted or moved externally), fall back to the default alarm sound so the
+            // user is not left with a silent alarm. See issue #202.
+            val playing = if (tryStartSound(alarm.soundUri)) {
+                true
+            } else {
+                val defaultUri = getDefaultAlarmSound(RingtoneManager.TYPE_ALARM).uri
+                defaultUri != SILENT &&
+                    defaultUri != alarm.soundUri &&
+                    tryStartSound(defaultUri)
+            }
 
-                mediaPlayer = MediaPlayer().apply {
-                    setAudioAttributes(audioAttributes)
-                    setDataSource(this@AlarmService, alarm.soundUri.toUri())
-                    isLooping = true
-                    prepare()
-                    start()
-                }
-
-                if (config.increaseVolumeGradually) {
-                    initialAlarmVolume = audioManager.getStreamVolume(STREAM_ALARM)
-                    scheduleVolumeIncrease(
-                        lastVolume = MIN_ALARM_VOLUME_FOR_INCREASING_ALARMS.toFloat(),
-                        maxVolume = initialAlarmVolume.toFloat(),
-                        delay = 0
-                    )
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-                mediaPlayer?.release()
-                mediaPlayer = null
+            if (playing && config.increaseVolumeGradually) {
+                initialAlarmVolume = audioManager.getStreamVolume(STREAM_ALARM)
+                scheduleVolumeIncrease(
+                    lastVolume = MIN_ALARM_VOLUME_FOR_INCREASING_ALARMS.toFloat(),
+                    maxVolume = initialAlarmVolume.toFloat(),
+                    delay = 0
+                )
             }
         }
 
@@ -146,6 +141,29 @@ class AlarmService : Service() {
                     longArrayOf(VIBRATION_PATTERN_TIMING, VIBRATION_PATTERN_TIMING), 0
                 )
             )
+        }
+    }
+
+    private fun tryStartSound(soundUri: String): Boolean {
+        return try {
+            val audioAttributes = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+
+            mediaPlayer = MediaPlayer().apply {
+                setAudioAttributes(audioAttributes)
+                setDataSource(this@AlarmService, soundUri.toUri())
+                isLooping = true
+                prepare()
+                start()
+            }
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            mediaPlayer?.release()
+            mediaPlayer = null
+            false
         }
     }
 
