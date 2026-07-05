@@ -19,6 +19,7 @@ import org.fossify.clock.R
 import org.fossify.clock.activities.SplashActivity
 import org.fossify.clock.extensions.config
 import org.fossify.clock.extensions.getClosestEnabledAlarmString
+import org.fossify.clock.extensions.getDateFormatPattern
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.getLaunchIntent
 import org.fossify.commons.extensions.setText
@@ -52,6 +53,9 @@ class MyDigitalTimeWidgetProvider : AppWidgetProvider() {
         views.apply {
             setText(R.id.widget_next_alarm, nextAlarm)
             setVisibleIf(R.id.widget_alarm_holder, nextAlarm.isNotEmpty())
+            val datePattern = context.getDateFormatPattern()
+            setCharSequence(R.id.widget_date, "setFormat12Hour", datePattern)
+            setCharSequence(R.id.widget_date, "setFormat24Hour", datePattern)
             val clockToHide = if (context.config.use24HourFormat) {
                 R.id.widget_text_clock_12
             } else {

@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.widget.SeekBar
 import org.fossify.clock.databinding.WidgetConfigDigitalBinding
 import org.fossify.clock.extensions.config
+import org.fossify.clock.extensions.getDateFormatPattern
 import org.fossify.clock.helpers.FORMAT_12H
 import org.fossify.clock.helpers.FORMAT_24H
 import org.fossify.clock.helpers.MyDigitalTimeWidgetProvider
@@ -103,6 +104,10 @@ class WidgetDigitalConfigureActivity : SimpleActivity() {
         val clockFormat = if (config.use24HourFormat) FORMAT_24H else FORMAT_12H
         binding.configDigitalTime.format24Hour = clockFormat
         binding.configDigitalTime.format12Hour = clockFormat
+
+        val datePattern = getDateFormatPattern()
+        binding.configDigitalDate.format24Hour = datePattern
+        binding.configDigitalDate.format12Hour = datePattern
     }
 
     private fun saveConfig() {

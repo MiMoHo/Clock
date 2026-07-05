@@ -15,6 +15,7 @@ import android.media.RingtoneManager
 import android.os.Handler
 import android.os.Looper
 import android.text.SpannableString
+import android.text.format.DateFormat
 import android.text.style.RelativeSizeSpan
 import android.widget.Toast
 import androidx.core.app.AlarmManagerCompat
@@ -106,14 +107,13 @@ val Context.alarmManager: AlarmManager
 val Context.alarmController: AlarmController
     get() = AlarmController.getInstance(applicationContext)
 
-fun Context.getFormattedDate(calendar: Calendar): String {
-    val dayOfWeek = (calendar.get(Calendar.DAY_OF_WEEK) + 5) % 7 // make sure index 0 means monday
-    val dayOfMonth = calendar.get(Calendar.DAY_OF_MONTH)
-    val month = calendar.get(Calendar.MONTH)
+fun Context.getDateFormatPattern(): String =
+    DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEMMMd")
 
-    val dayString = resources.getStringArray(org.fossify.commons.R.array.week_days_short)[dayOfWeek]
-    val monthString = resources.getStringArray(org.fossify.commons.R.array.months)[month]
-    return "$dayString, $dayOfMonth $monthString"
+fun Context.getFormattedDate(calendar: Calendar): String {
+    val formatter = SimpleDateFormat(getDateFormatPattern(), Locale.getDefault())
+    formatter.timeZone = calendar.timeZone
+    return formatter.format(calendar.time)
 }
 
 fun Context.getEditedTimeZonesMap(): HashMap<Int, String> {

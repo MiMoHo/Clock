@@ -16,6 +16,7 @@ import org.fossify.clock.extensions.colorCompoundDrawable
 import org.fossify.clock.extensions.config
 import org.fossify.clock.extensions.getAllTimeZonesModified
 import org.fossify.clock.extensions.getClosestEnabledAlarmString
+import org.fossify.clock.extensions.getDateFormatPattern
 import org.fossify.clock.extensions.getFormattedDate
 import org.fossify.clock.helpers.FORMAT_12H_WITH_SECONDS
 import org.fossify.clock.helpers.FORMAT_24H_WITH_SECONDS
@@ -80,6 +81,9 @@ class ClockFragment : Fragment() {
 
             clockTime.format24Hour = clockFormat
             clockTime.format12Hour = clockFormat
+            val datePattern = safeContext.getDateFormatPattern()
+            clockDate.format24Hour = datePattern
+            clockDate.format12Hour = datePattern
             clockFab.setOnClickListener {
                 fabClicked()
             }
